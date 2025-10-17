@@ -1,0 +1,478 @@
+CCS PCM C Compiler, Version 5.007, 61971               08-Oca-21 09:44
+
+               Filename:   C:\Users\Osman Çaðrý\Desktop\Mikro Deneyler\proje\proje.lst
+
+               ROM used:   379 words (5%)
+                           Largest free fragment is 2048
+               RAM used:   11 (3%) at main() level
+                           20 (5%) worst case
+               Stack used: 0 locations
+               Stack size: 8
+
+*
+0000:  MOVLW  00
+0001:  MOVWF  0A
+0002:  GOTO   029
+0003:  NOP
+.................... #include <proje.h> 
+.................... #include <16F877A.h> 
+.................... //////// Standard Header file for the PIC16F877A device //////////////// 
+.................... #device PIC16F877A 
+....................  
+.................... #list 
+....................  
+.................... #device ADC=16 
+....................  
+.................... #FUSES NOWDT                 	//No Watch Dog Timer 
+.................... #FUSES NOBROWNOUT            	//No brownout reset 
+.................... #FUSES NOLVP                 	//No low voltage prgming, B3(PIC16) or B5(PIC18) used for I/O 
+....................  
+.................... #use delay(crystal=20000000) 
+....................  
+....................  
+.................... #fuses HS,NOWDT,NOPROTECT,NOBROWNOUT,NOLVP,NOPUT,NOWRT,NODEBUG,NOCPD  
+....................  
+.................... #use delay(clock=20000000)    
+0004:  MOVLW  03
+0005:  SUBWF  2E,F
+0006:  BTFSS  03.0
+0007:  GOTO   012
+0008:  MOVLW  2E
+0009:  MOVWF  04
+000A:  BCF    03.7
+000B:  MOVF   00,W
+000C:  BTFSC  03.2
+000D:  GOTO   012
+000E:  GOTO   010
+000F:  GOTO   010
+0010:  DECFSZ 00,F
+0011:  GOTO   00F
+0012:  RETURN
+0013:  MOVLW  2B
+0014:  MOVWF  04
+0015:  BCF    03.7
+0016:  MOVF   00,W
+0017:  BTFSC  03.2
+0018:  GOTO   026
+0019:  MOVLW  06
+001A:  MOVWF  78
+001B:  CLRF   77
+001C:  DECFSZ 77,F
+001D:  GOTO   01C
+001E:  DECFSZ 78,F
+001F:  GOTO   01B
+0020:  MOVLW  7B
+0021:  MOVWF  77
+0022:  DECFSZ 77,F
+0023:  GOTO   022
+0024:  DECFSZ 00,F
+0025:  GOTO   019
+0026:  BCF    0A.3
+0027:  BCF    0A.4
+0028:  GOTO   179 (RETURN)
+....................  
+.................... int i;   // for döngüsünde kullanýlacak deðiþken 
+.................... long int cv = 1450;  // Kullandýðýmýz servonun pwm geniþliði 500-2400 arasýnda olduðu için ve 
+....................                      // %50 deðerinde baþlatmak istediðimiz için 1450 deðerinde baþlattýk. 
+.................... void main (){ 
+0029:  MOVLW  05
+002A:  MOVWF  22
+002B:  MOVLW  AA
+002C:  MOVWF  21
+002D:  BSF    03.5
+002E:  BSF    1F.0
+002F:  BSF    1F.1
+0030:  BSF    1F.2
+0031:  BCF    1F.3
+0032:  MOVLW  07
+0033:  MOVWF  1C
+0034:  BCF    03.7
+0035:  MOVLW  1F
+0036:  ANDWF  03,F
+....................    setup_timer_1(T1_DISABLED);      // Timer 1 devre dýþý býrakýldý 
+0037:  BCF    03.5
+0038:  CLRF   10
+....................    setup_timer_2(T2_DISABLED,0,1);     // Timer 2 devre dýþý býrakýldý 
+0039:  MOVLW  00
+003A:  MOVWF  78
+003B:  MOVWF  12
+003C:  MOVLW  00
+003D:  BSF    03.5
+003E:  MOVWF  12
+....................    setup_adc_ports(ALL_ANALOG);     // ADC portlarý analog olarak ayarlandý 
+003F:  BCF    1F.0
+0040:  BCF    1F.1
+0041:  BCF    1F.2
+0042:  BCF    1F.3
+....................    setup_adc(adc_clock_div_16);     // ADC'nin ayarlanmasý 
+0043:  BSF    1F.6
+0044:  BCF    03.5
+0045:  BSF    1F.6
+0046:  BCF    1F.7
+0047:  BSF    03.5
+0048:  BCF    1F.7
+0049:  BCF    03.5
+004A:  BSF    1F.0
+....................    unsigned long int ldr1, ldr2, fark1, fark2 = 0;    // Sensörden alýnan veriler için deðiþkenler tanýmlandý 
+....................    const long int ref = 30;      // Küçük deðiþimlerde motorun hareket etmemesi için tolerans deðeri 
+004B:  CLRF   2A
+004C:  CLRF   29
+....................    set_tris_d(0x00);    // D pinleri çýkýþ olarak ayarlandý. 
+004D:  BSF    03.5
+004E:  MOVWF  08
+....................     
+....................    for(i=0;i<60;i++){ 
+004F:  BCF    03.5
+0050:  CLRF   20
+0051:  MOVF   20,W
+0052:  SUBLW  3B
+0053:  BTFSS  03.0
+0054:  GOTO   082
+....................       output_high(pin_d1); 
+0055:  BSF    03.5
+0056:  BCF    08.1
+0057:  BCF    03.5
+0058:  BSF    08.1
+....................       delay_us(cv);           // D1 pinine cv deðerinin süresi kadar sinyal gönderildi 
+0059:  MOVF   22,W
+005A:  MOVWF  2B
+005B:  INCF   2B,F
+005C:  DECF   2B,F
+005D:  BTFSC  03.2
+005E:  GOTO   063
+005F:  MOVLW  FF
+0060:  MOVWF  2E
+0061:  CALL   004
+0062:  GOTO   05C
+0063:  MOVF   21,W
+0064:  MOVWF  2E
+0065:  CALL   004
+....................       output_low(pin_d1);      
+0066:  BSF    03.5
+0067:  BCF    08.1
+0068:  BCF    03.5
+0069:  BCF    08.1
+....................       delay_us(20000 - cv );     // D1 pini 20000 MHz ile cv deðerinin farký kadar kapalý tutuldu. 
+006A:  MOVF   21,W
+006B:  SUBLW  20
+006C:  MOVWF  2B
+006D:  MOVLW  4E
+006E:  MOVWF  2C
+006F:  MOVF   22,W
+0070:  BTFSS  03.0
+0071:  INCFSZ 22,W
+0072:  SUBWF  2C,F
+0073:  MOVF   2C,W
+0074:  MOVWF  2D
+0075:  INCF   2D,F
+0076:  DECF   2D,F
+0077:  BTFSC  03.2
+0078:  GOTO   07D
+0079:  MOVLW  FF
+007A:  MOVWF  2E
+007B:  CALL   004
+007C:  GOTO   076
+007D:  MOVF   2B,W
+007E:  MOVWF  2E
+007F:  CALL   004
+0080:  INCF   20,F
+0081:  GOTO   051
+....................    }   
+....................  
+....................    while (TRUE){ 
+....................       set_adc_channel(0);     // Ýlk ADC pini seçildi 
+0082:  MOVLW  00
+0083:  MOVWF  78
+0084:  MOVF   1F,W
+0085:  ANDLW  C7
+0086:  IORWF  78,W
+0087:  MOVWF  1F
+....................       delay_us(500);          // 500 nano saniye kadarlýk delay komutu 
+0088:  MOVLW  02
+0089:  MOVWF  2B
+008A:  MOVLW  F9
+008B:  MOVWF  2E
+008C:  CALL   004
+008D:  DECFSZ 2B,F
+008E:  GOTO   08A
+....................       ldr1 = read_adc();      // Ýlk LDR'den deðer analog olarak okundu 
+008F:  BSF    1F.2
+0090:  BTFSC  1F.2
+0091:  GOTO   090
+0092:  BSF    03.5
+0093:  MOVF   1E,W
+0094:  BCF    03.5
+0095:  MOVWF  23
+0096:  MOVF   1E,W
+0097:  MOVWF  24
+....................       delay_us(500);          // 500 nano saniye kadarlýk delay komutu 
+0098:  MOVLW  02
+0099:  MOVWF  2B
+009A:  MOVLW  F9
+009B:  MOVWF  2E
+009C:  CALL   004
+009D:  DECFSZ 2B,F
+009E:  GOTO   09A
+....................       set_adc_channel(1);     // Ýkinci ADC pini seçildi 
+009F:  MOVLW  08
+00A0:  MOVWF  78
+00A1:  MOVF   1F,W
+00A2:  ANDLW  C7
+00A3:  IORWF  78,W
+00A4:  MOVWF  1F
+....................       delay_us(500);          // 500 nano saniye kadarlýk delay komutu 
+00A5:  MOVLW  02
+00A6:  MOVWF  2B
+00A7:  MOVLW  F9
+00A8:  MOVWF  2E
+00A9:  CALL   004
+00AA:  DECFSZ 2B,F
+00AB:  GOTO   0A7
+....................       ldr2 = read_adc();      // Ýkinci LDR'den deðer analog olarak okundu 
+00AC:  BSF    1F.2
+00AD:  BTFSC  1F.2
+00AE:  GOTO   0AD
+00AF:  BSF    03.5
+00B0:  MOVF   1E,W
+00B1:  BCF    03.5
+00B2:  MOVWF  25
+00B3:  MOVF   1E,W
+00B4:  MOVWF  26
+....................       fark1 = ldr1 - ldr2;    // Ýki LDR arasýndaki fark iþlemi yapýldý ve deðiþkene atandý. 
+00B5:  MOVF   25,W
+00B6:  SUBWF  23,W
+00B7:  MOVWF  27
+00B8:  MOVF   24,W
+00B9:  MOVWF  28
+00BA:  MOVF   26,W
+00BB:  BTFSS  03.0
+00BC:  INCFSZ 26,W
+00BD:  SUBWF  28,F
+....................       fark2 = ldr2 - ldr1;    // Ýki LDR arasýndaki fark iþlemi yapýldý ve deðiþkene atandý. 
+00BE:  MOVF   23,W
+00BF:  SUBWF  25,W
+00C0:  MOVWF  29
+00C1:  MOVF   26,W
+00C2:  MOVWF  2A
+00C3:  MOVF   24,W
+00C4:  BTFSS  03.0
+00C5:  INCFSZ 24,W
+00C6:  SUBWF  2A,F
+....................        
+....................       if((fark1 <= ref || fark2 <= ref)){    // Eðer fark deðeri belirlediðimiz tolerans deðerinden küçükse 
+00C7:  MOVF   28,F
+00C8:  BTFSS  03.2
+00C9:  GOTO   0CE
+00CA:  MOVF   27,W
+00CB:  SUBLW  1E
+00CC:  BTFSC  03.0
+00CD:  GOTO   0D5
+00CE:  MOVF   2A,F
+00CF:  BTFSS  03.2
+00D0:  GOTO   0D7
+00D1:  MOVF   29,W
+00D2:  SUBLW  1E
+00D3:  BTFSS  03.0
+00D4:  GOTO   0D7
+....................           continue;     // Eðer üstteki if þartý saðlanýyorsa motor döndürme komutlarý atlanýr 
+00D5:  GOTO   082
+....................       }  
+00D6:  GOTO   176
+....................        
+....................       else{ 
+....................          if (ldr1 > ldr2){     // Eðer soldaki sensörde daha büyük bir deðer var ise 
+00D7:  MOVF   26,W
+00D8:  SUBWF  24,W
+00D9:  BTFSS  03.0
+00DA:  GOTO   127
+00DB:  BTFSS  03.2
+00DC:  GOTO   0E1
+00DD:  MOVF   23,W
+00DE:  SUBWF  25,W
+00DF:  BTFSC  03.0
+00E0:  GOTO   127
+....................             cv = cv - 10;     // Servo pozisyonu azalarak sola doðru dönme olayý gerçekleþir          
+00E1:  MOVLW  0A
+00E2:  SUBWF  21,F
+00E3:  MOVLW  00
+00E4:  BTFSS  03.0
+00E5:  MOVLW  01
+00E6:  SUBWF  22,F
+....................             if (cv < 500){     // Sýnýr deðerinden daha küçük bir deðer hesaplanýrsa 
+00E7:  MOVF   22,W
+00E8:  SUBLW  01
+00E9:  BTFSS  03.0
+00EA:  GOTO   0F5
+00EB:  BTFSS  03.2
+00EC:  GOTO   0F1
+00ED:  MOVF   21,W
+00EE:  SUBLW  F3
+00EF:  BTFSS  03.0
+00F0:  GOTO   0F5
+....................                   cv = 500;      // Deðer sýnýr deðerine eþitlenir 
+00F1:  MOVLW  01
+00F2:  MOVWF  22
+00F3:  MOVLW  F4
+00F4:  MOVWF  21
+....................             }    
+....................             for(i=0;i<5;i++){ 
+00F5:  CLRF   20
+00F6:  MOVF   20,W
+00F7:  SUBLW  04
+00F8:  BTFSS  03.0
+00F9:  GOTO   127
+....................                output_high(pin_d1);     
+00FA:  BSF    03.5
+00FB:  BCF    08.1
+00FC:  BCF    03.5
+00FD:  BSF    08.1
+....................                delay_us(cv);           // D1 pinine cv deðerinin süresi kadar sinyal gönderildi 
+00FE:  MOVF   22,W
+00FF:  MOVWF  2B
+0100:  INCF   2B,F
+0101:  DECF   2B,F
+0102:  BTFSC  03.2
+0103:  GOTO   108
+0104:  MOVLW  FF
+0105:  MOVWF  2E
+0106:  CALL   004
+0107:  GOTO   101
+0108:  MOVF   21,W
+0109:  MOVWF  2E
+010A:  CALL   004
+....................                output_low(pin_d1); 
+010B:  BSF    03.5
+010C:  BCF    08.1
+010D:  BCF    03.5
+010E:  BCF    08.1
+....................                delay_us(20000-cv);     // D1 pini 20000 MHz ile cv deðerinin farký kadar kapalý tutuldu. 
+010F:  MOVF   21,W
+0110:  SUBLW  20
+0111:  MOVWF  2B
+0112:  MOVLW  4E
+0113:  MOVWF  2C
+0114:  MOVF   22,W
+0115:  BTFSS  03.0
+0116:  INCFSZ 22,W
+0117:  SUBWF  2C,F
+0118:  MOVF   2C,W
+0119:  MOVWF  2D
+011A:  INCF   2D,F
+011B:  DECF   2D,F
+011C:  BTFSC  03.2
+011D:  GOTO   122
+011E:  MOVLW  FF
+011F:  MOVWF  2E
+0120:  CALL   004
+0121:  GOTO   11B
+0122:  MOVF   2B,W
+0123:  MOVWF  2E
+0124:  CALL   004
+0125:  INCF   20,F
+0126:  GOTO   0F6
+....................             }   
+....................          } 
+....................           
+....................          if (ldr2 > ldr1){    // Eðer saðdaki sensörde daha büyük bir deðer var ise 
+0127:  MOVF   24,W
+0128:  SUBWF  26,W
+0129:  BTFSS  03.0
+012A:  GOTO   176
+012B:  BTFSS  03.2
+012C:  GOTO   131
+012D:  MOVF   25,W
+012E:  SUBWF  23,W
+012F:  BTFSC  03.0
+0130:  GOTO   176
+....................             cv = cv + 10;     // Servo pozisyonu artarak saða doðru dönme olayý gerçekleþir 
+0131:  MOVLW  0A
+0132:  ADDWF  21,F
+0133:  BTFSC  03.0
+0134:  INCF   22,F
+....................             if (cv > 2400){   // Sýnýr deðerinden daha büyük bir deðer hesaplanýrsa 
+0135:  MOVF   22,W
+0136:  SUBLW  08
+0137:  BTFSC  03.0
+0138:  GOTO   144
+0139:  XORLW  FF
+013A:  BTFSS  03.2
+013B:  GOTO   140
+013C:  MOVF   21,W
+013D:  SUBLW  60
+013E:  BTFSC  03.0
+013F:  GOTO   144
+....................                cv = 2400;     // Deðer sýnýr deðerine eþitlenir 
+0140:  MOVLW  09
+0141:  MOVWF  22
+0142:  MOVLW  60
+0143:  MOVWF  21
+....................             }   
+....................             for(i=0;i<5;i++){ 
+0144:  CLRF   20
+0145:  MOVF   20,W
+0146:  SUBLW  04
+0147:  BTFSS  03.0
+0148:  GOTO   176
+....................                output_high(pin_d1);     
+0149:  BSF    03.5
+014A:  BCF    08.1
+014B:  BCF    03.5
+014C:  BSF    08.1
+....................                delay_us(cv);           // D1 pinine cv deðerinin süresi kadar sinyal gönderildi 
+014D:  MOVF   22,W
+014E:  MOVWF  2B
+014F:  INCF   2B,F
+0150:  DECF   2B,F
+0151:  BTFSC  03.2
+0152:  GOTO   157
+0153:  MOVLW  FF
+0154:  MOVWF  2E
+0155:  CALL   004
+0156:  GOTO   150
+0157:  MOVF   21,W
+0158:  MOVWF  2E
+0159:  CALL   004
+....................                output_low(pin_d1); 
+015A:  BSF    03.5
+015B:  BCF    08.1
+015C:  BCF    03.5
+015D:  BCF    08.1
+....................                delay_us(20000-(cv));   // D1 pini 20000 MHz ile cv deðerinin farký kadar kapalý tutuldu. 
+015E:  MOVF   21,W
+015F:  SUBLW  20
+0160:  MOVWF  2B
+0161:  MOVLW  4E
+0162:  MOVWF  2C
+0163:  MOVF   22,W
+0164:  BTFSS  03.0
+0165:  INCFSZ 22,W
+0166:  SUBWF  2C,F
+0167:  MOVF   2C,W
+0168:  MOVWF  2D
+0169:  INCF   2D,F
+016A:  DECF   2D,F
+016B:  BTFSC  03.2
+016C:  GOTO   171
+016D:  MOVLW  FF
+016E:  MOVWF  2E
+016F:  CALL   004
+0170:  GOTO   16A
+0171:  MOVF   2B,W
+0172:  MOVWF  2E
+0173:  CALL   004
+0174:  INCF   20,F
+0175:  GOTO   145
+....................             }  
+....................          } 
+....................       }         
+....................       delay_ms(10);     // 10 mslik delay komutu 
+0176:  MOVLW  0A
+0177:  MOVWF  2B
+0178:  GOTO   013
+0179:  GOTO   082
+....................    } 
+.................... } 
+017A:  SLEEP
+
+Configuration Fuses:
+   Word  1: 3F3A   HS NOWDT NOPUT NOBROWNOUT NOLVP NOCPD NOWRT NODEBUG NOPROTECT
